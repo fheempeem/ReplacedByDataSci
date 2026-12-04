@@ -1,0 +1,41 @@
+idx,car,motorcycle,bus,truck,notes
+01,2,1,0,0,night; 2 distant vehicles unclear and not counted
+02,13,6,0,3,dense rainy traffic; estimate +-3
+03,8,0,1,1,3 small far cars included
+04,8,0,1,0,white minibus counted as bus; far cars included
+05,8,1,0,2,2 pickups counted as truck
+06,1,1,0,0,night; dark vehicle top-left uncertain
+07,1,1,0,0,night; distant headlights counted as 1 car
+08,2,0,0,0,green tuk-tuk counted as car
+09,6,0,1,0,far cars included; minibus behind trees
+10,4,2,0,0,2 motorcycles on elevated road left
+11,9,3,0,0,3 parked motorcycles on sidewalk counted; parked cars counted
+12,3,0,0,1,heavy rain; road-work cart counted as truck; far cars
+13,5,2,0,1,silver pickup counted as truck
+14,10,1,1,0,rain evening; overlay clock reads 1970 (camera clock wrong)
+15,4,2,0,0,taxis counted as cars
+16,26,1,1,1,very dense junction; estimate +-5
+17,6,10,2,1,motorcycle cluster at left uncertain +-3; foreground bus partial
+18,1,3,0,1,night
+19,7,20,0,0,large motorcycle queue; +-6
+20,18,6,0,0,dusk rain queue with headlights; +-3
+21,9,2,0,2,overlay clock reads May 28 (camera clock wrong)
+22,5,2,0,1,elevated road; far vehicles small
+23,10,0,0,0,dusk; many distant headlight-only vehicles; +-4
+24,9,5,1,0,night; parked cars at right counted
+25,9,2,0,0,
+26,38,0,0,0,dense dusk queue (18:45); +-6
+27,8,7,0,0,parked motorcycle cluster at right counted; +-2
+28,7,0,0,0,night wet road; glare; +-2
+29,14,0,0,7,distant flyover; vehicles small; +-5
+30,9,5,0,0,
+31,14,0,1,0,night rain
+32,8,1,0,0,
+33,3,4,0,0,
+34,6,0,0,1,dusk; far lights
+35,12,9,0,2,3 parked motorcycles at right
+36,12,6,0,0,night; far ones faint
+37,3,1,2,0,
+38,10,2,0,0,dusk wet
+39,9,3,0,1,
+40,7,3,0,0,

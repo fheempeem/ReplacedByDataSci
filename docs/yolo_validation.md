@@ -1,57 +1,72 @@
-# YOLO validation by hand count
+# How well does YOLO count vehicles? Checked by people
 
-**Question:** how many of the vehicles a person can see does YOLOv8m (conf 0.25, 640 px) find?
+**Question:** how many of the vehicles a person can see does YOLOv8m (640 px) find, and is the confidence threshold right?
 
-## Method
-* `src/validation_sample.py`: 40 images drawn at random (seed 2026), stratified by light regime
-  (24 day, 8 twilight, 8 night), frozen frames excluded. Images are shown 2x larger, labelled only with a number.
-* Counted **blind** (YOLO's counts were in a separate file that was not opened until counting finished).
-  Rule: count every vehicle clearly recognisable as a vehicle (at least about half visible, distant ones if identifiable,
-  parked ones too, motorcycle + rider = 1). Files: `data/validation/manual_counts_claude.csv`.
-* `src/validation_compare.py` compares; `src/validation_settings.py` tests other YOLO settings.
+**Answer in one paragraph.** Five teammates judged 508 YOLO boxes and counted vehicles by hand in 38 images. At the threshold the project
+uses (**conf 0.15**) **95% of boxes are real vehicles (precision)** and **about 77% of real vehicles get a box (recall)**. At the old
+threshold (0.25) recall was only 62%. Two independent checks agree on the 0.25 figure: people counting images with no boxes shown found
+YOLO (at 0.25) caught 62% of vehicles by day and 48% at dusk/night. So **patterns are trustworthy, absolute counts are still too low**
+(about 1 vehicle in 5 has no box; motorcycles and dark scenes are worst).
 
-## IMPORTANT limitation
-The counter was **Claude (an AI model) looking at the images, not a person.** It is a reasonable independent check but
-not ground truth: distant, dark and densely packed vehicles are hard to count for anyone (dense scenes were
-estimated, +-5). The sample is small (40). **Teammates should repeat the count**: `python src/make_labeling_kit.py` builds
-`data/labeling_kit.zip` (offline web page, 40 numbered images, no YOLO answers); put the returned `manual_counts_<name>.csv` in
-`data/validation/` and run `python src/agreement.py` (agreement between counters and the YOLO/human ratio for each) or
-`python src/validation_compare.py <name>` for one counter.
+Round 2 (people) replaces round 1 (one AI labeller, 40 images), which is kept at the bottom for the record.
+Kit design, sampling and evaluation code: `docs/verification_round2.md`, `src/round2_*.py`. Returned files: `data/labeling-friends/`
+(copy in `data/round2/returns/`). Re-run: `uv run python src/round2_eval.py --inbox data/labeling-friends`.
 
-## Results (YOLO / manual, sum over images)
-| group | n | manual mean | YOLO mean | ratio (95% interval) | rank corr. (Spearman) |
+## Task 2: judge the boxes (5 people, 59 images, 508 boxes)
+Each person saw 24 fresh images (30 day, 15 twilight, 15 night in total, 2-40 boxes each). Every box starts as "correct"; the person clicks only the
+wrong ones (not a vehicle / wrong type / duplicate) and enters missed vehicles. Every image was judged by two people. One image marked "bad" was dropped.
+
+| threshold | boxes | precision (95% interval) | recall (95% interval) | count ratio | F1 |
 |---|---|---|---|---|---|
-| all | 40 | 12.3 | 7.0 | 0.57 (0.50–0.66) | 0.79 |
-| day | 24 | 12.4 | 7.9 | 0.64 (0.52–0.77) | 0.70 |
-| dusk/night | 16 | 12.2 | 5.8 | 0.47 (0.37–0.56) | 0.93 |
+| **0.15 (used)** | 508 | **0.95** (0.93-0.96) | **0.77** (0.72-0.82) | 0.81 | 0.85 |
+| 0.20 | 455 | 0.96 | 0.70 | 0.73 | 0.81 |
+| 0.25 (before 27 Nov 2026) | 400 | 0.97 (0.96-0.98) | 0.62 (0.58-0.67) | 0.64 | 0.76 |
+| 0.30 | 361 | 0.98 | 0.57 | 0.58 | 0.72 |
+| 0.40 | 285 | 0.98 | 0.45 | 0.46 | 0.62 |
+| 0.50 | 216 | 0.99 | 0.34 | 0.35 | 0.51 |
+| 0.60 | 165 | 0.99 | 0.26 | 0.26 | 0.41 |
 
-| class | day: manual → YOLO | dusk/night: manual → YOLO |
-|---|---|---|
-| car | 191 → 142 (0.74) | 153 → 76 (0.50) |
-| motorcycle | 77 → 15 (**0.19**) | 35 → 8 (0.23) |
-| bus | 8 → 6 | 3 → 6 |
-| truck | 21 → 27 | 4 → 2 |
+* **Why 0.15:** lowering the threshold from 0.25 to 0.15 adds real vehicles, not junk. Boxes with conf 0.15-0.25 (216 ratings) were marked real vehicles
+  **84%** of the time (97% at >= 0.25). Precision falls only from 0.97 to 0.95 while recall rises from 0.62 to 0.77. Mean vehicles per image went from 7.1 to 9.0.
+* By light: precision overall 0.96 day, 0.93 night, 0.92 twilight; in the 0.15-0.25 band 0.84 / 0.84 / 0.86.
+* Among boxes that are real vehicles, the type is right 93% of the time; 2.4% of boxes are duplicates and 3.1% are not vehicles.
+* Judges agree: 95-97% same verdict on "is it a real vehicle?" (kappa 0.48-0.78; kappa is low when nearly every box is correct, so 96% agreement can still give 0.48).
 
-* YOLO found **no** vehicle in 3 night/dusk images where a person saw vehicles; never in the daytime sample.
-* Counts are close to proportional to traffic: log-log slope 0.92 (a scene with twice the vehicles shows as ~1.9x).
-  Dense scenes are under-counted most (ratio 0.47 when more than 15 vehicles).
-* Largest misses: dense dusk queue (17 vs 38), a motorcycle queue (9 vs 27), a distant flyover (4 vs 21).
+## Task 3: count by hand, no boxes shown (5 people, 38 images, round-1 sample)
+These are the 40 round-1 images (2 marked bad). YOLO counts here are the old **conf 0.25** run, so the numbers compare with the 0.25 row above.
+
+| group | YOLO found this share of the vehicles people counted |
+|---|---|
+| day | **0.62** (22 images) |
+| dusk / night | **0.48** (16 images) |
+| all | 0.56 |
+
+* Counters differ by person: individual shares range from 0.46 to 1.00 (one person counted only one image), and the mean total per image for
+  paired counters differs by 0.2-5 vehicles. That is the honest size of the uncertainty in "ground truth".
+* The AI-made counts used in the dashboard average 12.6 vehicles per image against 12.7 for the human average: Spearman 0.89, i.e. images
+  with more traffic are ranked as having more traffic.
+* Agreement with Task 2: recall 0.62 at 0.25 from boxes, 0.62 by day from counting. Two different designs, same answer.
 
 ## What it means for the project
 * **Safe:** relative comparisons (weekday vs weekend, hour of day, camera vs camera after per-camera normalisation).
-* **Not safe:** absolute vehicle counts, motorcycle counts, and day-vs-night comparisons.
-* Image-level counts are noisy (day Pearson 0.55); averaging ~6 images per camera-hour helps.
+* **Not safe:** absolute vehicle counts (about 1 in 5 missed at 0.15, 2 in 5 missed at dusk/night), motorcycle counts, and day vs night comparisons.
+  The dashboard therefore keeps day and dark apart and uses a congestion index (vehicles / the camera's own 95th percentile).
+* Averaging about 6 images per camera-hour reduces image-level noise.
 
-## Other settings (same 40 images; hypotheses only, tuned on the same sample)
-| setting (size/conf) | day ratio | dusk/night ratio | day MAE | images with YOLO > 1.5x manual |
-|---|---|---|---|---|
-| 640 / 0.25 (used) | 0.63 | 0.47 | 4.9 | 0 |
-| 960 / 0.25 | 0.62 | 0.44 | 5.2 | 0 |
-| 1280 / 0.25 | 0.61 | 0.36 | 5.7 | 0 |
-| 1280 / 0.15 | 0.77 | 0.52 | 4.9 | 3 |
-| 1280 / 0.10 | 0.93 | 0.67 | 4.1 | 4 |
-| **640 / 0.15** | **0.84** | **0.60** | **3.9** | **0** |
+## Limits
+* Recall is slightly optimistic: vehicles YOLO found only below 0.15 are not in the denominator of Task 2.
+* In Task 2 a judge sees the detector's guess, and people tend to agree with what is shown, so precision may be a bit high. Two judges per image and
+  the agreement figures limit this effect but do not remove it. The counting task (Task 3) has no boxes, so it is the independent check on recall.
+* Task 3 is small (38 images, 5 counters, each image counted by up to two people).
+* One week, public CCTV: this validates the measure, it does not add data.
 
-Higher resolution did not help. Lowering the confidence threshold to 0.15 at 640 px recovers much of the gap with no
-over-counting and the same speed (~50 min GPU for the full set). Motorcycle recall stays low (<= 0.29) in every setting, so
-that would need a different model. **Before re-running the whole dataset, confirm on fresh hand-counted images.**
+---
+
+## Round 1 (kept for the record): 40 images, one AI labeller
+* `src/validation_sample.py`: 40 images drawn at random (seed 2026), stratified by light regime (24 day, 8 twilight, 8 night), frozen frames excluded.
+  Counted blind by **Claude (an AI model)**, not a person; files `data/validation/manual_counts_claude.csv`; compared by `src/validation_compare.py`.
+* Result at conf 0.25: YOLO / manual = 0.57 overall (0.64 day, 0.47 dusk/night); motorcycles 0.19 by day. Same story as the human count.
+* Round 1 tested other settings on the same 40 images (hypotheses only): bigger images (960, 1280 px) did not help; **640 px / conf 0.15** looked best
+  (day 0.84, dusk/night 0.60, no over-counting). Round 2 on fresh images with people confirmed that lowering to 0.15 is worthwhile, but the measured
+  recall at 0.15 is **0.77** overall (round 1 had estimated 0.84 by day and 0.60 at dusk/night), a reminder that a setting tuned and tested on the same images looks better than it is.
+* Motorcycle recall stayed low (<= 0.29) in every setting, so it would need a different model.
