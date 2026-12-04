@@ -57,6 +57,8 @@ STAGES: list[Stage] = [
     Stage("gold", "gold.py", "gold", "camera x hour table + camera profile + audit (full rebuild)",
           ("problems", "yolo", "light", "wetness", "cameras", "weather_air", "osm")),
     Stage("export", "export_gold.py", "serve", "write parquet files the dashboard reads", ("gold",)),
+    Stage("drivers", "drivers.py", "serve", "what drives traffic: variance decomposition -> data/export/drivers_* (~7 min CPU)",
+          ("export",)),
     Stage("validate", "validate.py", "check", "cross-stage consistency checks", ("export",)),
 ]
 BY_NAME = {s.name: s for s in STAGES}

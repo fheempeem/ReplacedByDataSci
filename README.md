@@ -39,10 +39,27 @@ Each run writes a JSON report to `data/logs/`. The last stage (`validate`) must 
 | osm | `src/scrape_osm.py` | bronze | schools, malls, stations, bus stops… via Overpass |
 | gold | `src/gold.py` | gold | camera × hour table, camera profile, audit (full rebuild) |
 | export | `src/export_gold.py` | serve | parquet files for the dashboard |
+| drivers | `src/drivers.py` | serve | what drives traffic: variance decomposition -> `data/export/drivers_*.parquet` (~7 min CPU; skipped when up to date, `--force` to redo) |
 | validate | `src/validate.py` | check | 17 cross-stage consistency checks |
 
 Analysis used by the dashboard lives in `src/analysis.py` (K-Means, rain/PM2.5 effect with camera × hour fixed
-effects and bootstrap intervals, anomaly z-scores).
+effects and bootstrap intervals, anomaly z-scores) and `src/drivers.py` (what drives traffic, dashboard tab ④,
+write-up in Thai: `docs/drivers.md`).
+
+## What drives traffic? (`src/drivers.py`)
+
+Splits the variation of daytime camera-hours (vehicles per image) between factors. Shapley shares (order-free), 95% intervals
+from resampling cameras:
+
+| where | when (hour, weekday/weekend, camera's rhythm) | weather (rain, wetness, PM2.5, temp., humidity) | which day | not explained |
+|---|---|---|---|---|
+| **71%** (64–75) | 10% | **0.9%** (0.6–2.0) | 1.8% | 17% |
+
+* Weather explains no more than weather taken from a shuffled day (permutation test, p = 0.79).
+* Hour of day matters most for trucks: 14% of vehicles at 10:00–15:00 on weekdays vs 9–11% in the rush hours.
+* Per camera regularity (adjusted R² of its hour × day-type pattern): median 0.48; the least regular cameras are listed.
+  Per-camera weather tests use day shuffles: a naive F-test flags 22 cameras, the day-shuffle test 12 (about 5 by chance), and
+  these are leads, not findings.
 
 ## Exploratory data analysis
 

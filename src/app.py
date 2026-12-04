@@ -1,11 +1,12 @@
 """Bangkok CCTV traffic dashboard (Streamlit + pydeck + plotly).
 
 Run:  uv run streamlit run src/app.py
-Reads only data/export/*.parquet (made by src/export_gold.py). Four tabs, one per project component:
+Reads only data/export/*.parquet (made by src/export_gold.py and src/drivers.py). Five tabs:
   1 Map            where / when is traffic heavy
   2 Profiles       hourly shape per camera + K-Means groups
   3 Rain & air     does weather move traffic?  + anomalies
-  4 Data quality   what the pipeline kept, rejected and assumed
+  4 Drivers        what explains traffic: variance decomposition (where / when / weather / day)
+  5 Data quality   what the pipeline kept, rejected and assumed
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 import analysis as A
+import drivers as DR
 from camera_names import display_names
 
 EXPORT = Path(__file__).resolve().parents[1] / "data" / "export"
@@ -77,6 +79,11 @@ def analyse(hourly: pd.DataFrame):
     }
 
 
+@st.cache_data(show_spinner=False)
+def load_drivers(stamp: float):  # written by the pipeline stage `drivers` (src/drivers.py, several minutes, so never run here)
+    return DR.load()
+
+
 def style(fig: go.Figure, height: int = 360) -> go.Figure:
     """Recessive chrome: hairline grid, no chart border, transparent so it follows the Streamlit theme."""
     fig.update_layout(
@@ -106,7 +113,8 @@ st.caption(
     "95% real vehicles, but only about 77% of vehicles get a box (fewer motorcycles and after dusk)."
 )
 
-tab_map, tab_prof, tab_env, tab_dq = st.tabs(["① Map", "② Profiles & groups", "③ Rain, air & anomalies", "④ Data quality"])
+tab_map, tab_prof, tab_env, tab_drv, tab_dq = st.tabs(
+    ["① Map", "② Profiles & groups", "③ Rain, air & anomalies", "④ What drives traffic?", "⑤ Data quality"])
 
 # =============================================================== 1. MAP
 with tab_map:
@@ -360,7 +368,180 @@ with tab_env:
         hist.add_vline(x=v, line_dash="dot", line_color=ORANGE)
     st.plotly_chart(style(hist, 260), use_container_width=True, theme="streamlit")
 
-# ============================================================ 4. DATA QUALITY
+# ===================================================== 4. WHAT DRIVES TRAFFIC?
+GROUP_COLORS = {"Where": BLUE, "When": AQUA, "Weather": ORANGE, "Day": MUTED}
+def render_drivers():
+    drv = load_drivers(max(p.stat().st_mtime for p in EXPORT.glob("*.parquet")))
+    if drv is None:
+        st.warning("Results not found or out of date. Run `uv run python src/drivers.py` (pipeline stage `drivers`, a few minutes).")
+        return
+    dm, dclass, dch, dperm, dcam = drv["main"], drv["by_class"], drv["class_hour"], drv["perm"], drv["cameras"]
+
+    st.subheader("What explains how busy a camera-hour is?")
+    st.write(
+        "Every daytime camera-hour (8,433 of them) differs from the average. This splits that variation between **where** "
+        "(which camera), **when** (hour, weekday vs weekend, each camera's own daily rhythm), **weather** (rain, image "
+        "wetness, PM2.5, temperature, humidity) and **which day** (anything else that made one day different). "
+        "It describes the week we have; it is not a forecast."
+    )
+    tgt = st.radio("Measure", list(DR.TARGETS.values()), horizontal=True,
+                   help="Vehicles per image = raw level. Congestion index = each camera against its own busy level, so the "
+                        "camera's level is mostly removed by construction and timing matters more.")
+    m = dm[dm["target"] == tgt].copy()
+    full = float(m["full_r2"].iloc[0])
+    grp = m.groupby("group")["shapley"].sum()
+    wx_row = m[m["key"] == "weather"].iloc[0]
+    pr = dperm[dperm["target"] == tgt].iloc[0]
+    k1, k2, k3, k4 = st.columns(4)
+    cam_row = m[m["key"] == "camera"].iloc[0]
+    k1.metric("Where: which camera", f"{100 * cam_row['shapley']:.0f}%",
+              help=f"95% interval {100 * cam_row['shapley_lo']:.0f}–{100 * cam_row['shapley_hi']:.0f}% (cameras resampled)")
+    k2.metric("When: hour, day type, rhythm", f"{100 * grp.get('When', 0):.0f}%")
+    k3.metric("Weather", f"{100 * wx_row['shapley']:.1f}%",
+              help=f"95% interval {100 * wx_row['shapley_lo']:.1f}–{100 * wx_row['shapley_hi']:.1f}%")
+    k4.metric("Not explained", f"{100 * (1 - full):.0f}%", help="Image-to-image noise, detector error, incidents and events")
+
+    bars = m[["factor", "group", "shapley", "shapley_lo", "shapley_hi"]].copy()
+    bars = pd.concat([bars, pd.DataFrame([{"factor": "Not explained (noise, detector error, incidents)", "group": "Day",
+                                           "shapley": 1 - full, "shapley_lo": np.nan, "shapley_hi": np.nan}])])
+    bars["color"] = bars["group"].map(GROUP_COLORS)
+    bars.loc[bars["factor"].str.startswith("Not explained"), "color"] = "rgba(137,135,129,0.45)"
+    fb = go.Figure(go.Bar(
+        x=100 * bars["shapley"], y=bars["factor"], orientation="h", marker_color=bars["color"], marker_cornerradius=4,
+        error_x=dict(type="data", symmetric=False, array=(100 * (bars["shapley_hi"] - bars["shapley"])).fillna(0).tolist(),
+                     arrayminus=(100 * (bars["shapley"] - bars["shapley_lo"])).fillna(0).tolist(), thickness=1.5, color=MUTED),
+        hovertemplate="%{y}: %{x:.1f}%<extra></extra>"))
+    end = 100 * bars["shapley_hi"].fillna(bars["shapley"]).clip(lower=bars["shapley"])
+    fb.add_trace(go.Scatter(x=end + 1.2, y=bars["factor"], mode="text", text=[f"{100 * v:.1f}%" for v in bars["shapley"]],
+                            textposition="middle right", hoverinfo="skip", cliponaxis=False))
+    fb.update_layout(showlegend=False)
+    fb.update_yaxes(autorange="reversed", title="")
+    fb.update_xaxes(title="Share of all variation (%)", range=[0, 100])
+    st.plotly_chart(style(fb, 340), use_container_width=True, theme="streamlit")
+    st.caption(
+        "Shares are Shapley values: each factor's average gain in R² over every order of adding the factors, so no factor "
+        "gets credit just for going first (a camera's own rhythm counts only once camera and hour are in). Bars: 95% intervals "
+        "from resampling the 100 cameras. Blue = where, green = when, orange = weather, grey = which day / unexplained."
+    )
+    with st.expander("Same result three ways (table)"):
+        t = m[["factor", "sequential", "sequential_lo", "sequential_hi", "shapley", "shapley_lo", "shapley_hi", "alone"]].copy()
+        for c in t.columns[1:]:
+            t[c] = (100 * t[c]).round(1)
+        st.dataframe(t, hide_index=True, use_container_width=True)
+        st.caption("sequential = R² gained when added in the order shown (where → when → weather → day); alone = R² of the "
+                   "factor with nothing else (empty for the rhythm, which needs camera and hour). All in %. Every method "
+                   "puts weather last.")
+
+    st.markdown("##### Is the weather share more than chance?")
+    p1, p2 = st.columns([1, 1.6])
+    p1.metric("Weather's extra R² (after camera & time)", f"{100 * pr['observed']:.2f}%",
+              help="Sequential step: on top of camera, hour, day type and each camera's rhythm")
+    p1.metric("Same, with weather from a shuffled day", f"{100 * pr['null_mean']:.2f}% (95th pct {100 * pr['null_p95']:.2f}%)")
+    p1.metric("p-value", f"{pr['p_value']:.2f}", help=f"{int(pr['n_perm'])} day shuffles")
+    p2.info(
+        f"**No.** Each camera was given the weather of a *different* day (same hour), with whole days shuffled "
+        f"{int(pr['n_perm'])} times. Shuffled weather explains as much as the real weather does, on average even more "
+        f"(p = {pr['p_value']:.2f}). So the little that weather seems to explain is what any day-to-day variation would explain. "
+        "This agrees with tab ③ (fixed-effects estimates near zero, with a camera-checked wetness score)."
+    )
+
+    st.divider()
+    st.markdown("##### By vehicle type")
+    v1, v2 = st.columns([1, 1.2])
+    with v1:
+        cl = dclass[dclass["key"] != "camera"].groupby(["target", "group"], sort=False)["shapley"].sum().reset_index()
+        fcl = go.Figure()
+        for grp_name, nm_ in [("When", "When (hour, day type, rhythm)"), ("Weather", "Weather"), ("Day", "Which day")]:
+            s = cl[cl["group"] == grp_name]
+            fcl.add_trace(go.Bar(x=s["target"], y=100 * s["shapley"], name=nm_, marker_color=GROUP_COLORS[grp_name],
+                                 marker_cornerradius=3, text=[f"{100 * v:.1f}" for v in s["shapley"]], textposition="outside",
+                                 cliponaxis=False, hovertemplate="%{x}: %{y:.1f}%<extra>" + nm_ + "</extra>"))
+        fcl.update_layout(barmode="group")
+        fcl.update_yaxes(title="Share of variation (%)")
+        st.plotly_chart(style(fcl, 340), use_container_width=True, theme="streamlit")
+        camsh = dclass[dclass["key"] == "camera"].set_index("target")["shapley"]
+        st.caption("Which camera is left out of the chart to show the rest: it explains "
+                   + ", ".join(f"{k.lower()} {100 * v:.0f}%" for k, v in camsh.items()) + ".")
+    with v2:
+        wk = dch[dch["is_weekend"] == 0]
+        fh = go.Figure()
+        for veh, col, dash in [("Cars", BLUE, "solid"), ("Trucks", ORANGE, "solid"), ("Motorcycles", AQUA, "dot"), ("Buses", MUTED, "dot")]:
+            s = wk[wk["vehicle"] == veh]
+            fh.add_trace(go.Scatter(x=s["hour_of_day"], y=s["relative"], name=veh, mode="lines+markers",
+                                    line=dict(color=col, width=2.5, dash=dash), marker=dict(size=6),
+                                    hovertemplate=veh + " %{x}:00: %{y:.2f}× its daytime mean<extra></extra>"))
+        fh.add_hline(y=1, line_color=MUTED, line_width=1)
+        fh.update_xaxes(title="Hour of day (weekdays)", dtick=1)
+        fh.update_yaxes(title="Per image, relative to own daytime mean")
+        st.plotly_chart(style(fh, 340), use_container_width=True, theme="streamlit")
+    tr = wk[wk["vehicle"] == "Trucks"].set_index("hour_of_day")
+    st.write(
+        f"**Hour of day matters most for trucks.** On weekdays trucks make up {100 * tr.loc[10:15, 'share'].mean():.0f}% of "
+        f"vehicles between 10:00 and 15:00 but {100 * tr.loc[7:8, 'share'].mean():.0f}% at 07–08 and "
+        f"{100 * tr.loc[17:18, 'share'].mean():.0f}% at 17–18, while cars peak at 17:00. This fits a midday window for freight "
+        "between the rush hours (consistent with Bangkok's rush-hour limits on large trucks in the inner city; the data alone "
+        "cannot show the cause). YOLO's 'truck' class also includes pick-ups, and 18:00 is partly at dusk."
+    )
+
+    st.divider()
+    st.markdown("##### How regular is each camera?")
+    st.write(
+        "For each camera on its own: the share of its hour-to-hour and day-to-day variation that its usual hour × day-type "
+        "pattern explains (adjusted R², which removes what ~26 averages would fit from noise alone). A high value means the "
+        "same rhythm every day; a low value means its traffic swings in ways the clock does not explain (incidents, events, "
+        "signal timing, or a noisy view)."
+    )
+    r1, r2c = st.columns([1.4, 1])
+    with r1:
+        cm = dcam.merge(profile[["camera_id", "name_th"]], on="camera_id", how="left").dropna(subset=["lat", "lng"]).copy()
+        lo_r, hi_r = float(cm["regularity_adj_r2"].quantile(0.05)), float(cm["regularity_adj_r2"].quantile(0.95))
+        cm["color"] = cm["regularity_adj_r2"].apply(lambda v: seq_color(v, lo_r, hi_r))
+        cm["value"] = cm["regularity_adj_r2"].round(2)
+        deck3 = pdk.Deck(
+            layers=[pdk.Layer("ScatterplotLayer", data=cm, get_position="[lng, lat]", get_fill_color="color", get_radius=140,
+                              radius_min_pixels=8, radius_max_pixels=18, pickable=True, stroked=True,
+                              get_line_color=[137, 135, 129, 200], line_width_min_pixels=1)],
+            initial_view_state=pdk.ViewState(latitude=13.755, longitude=100.525, zoom=10.8),
+            tooltip={"html": "<b>{camera_id}</b> {name_th}<br/>Regularity (adj. R²): <b>{value}</b>"},
+        )
+        st.pydeck_chart(deck3, use_container_width=True)
+        st.caption(f"Darker = more regular. Scale {lo_r:.2f} (lighter) to {hi_r:.2f} (darker), 5th–95th percentile. "
+                   f"Median {dcam['regularity_adj_r2'].median():.2f}.")
+    with r2c:
+        st.markdown("**Least regular cameras**")
+        low = dcam.head(8).copy()
+        low["Camera"] = low["camera_id"].map(lambda c: label(c, names))
+        st.dataframe(low[["regularity_adj_r2", "mean_vehicles", "Camera"]].rename(
+            columns={"regularity_adj_r2": "Regularity", "mean_vehicles": "Vehicles / image"}).round(2),
+            hide_index=True, use_container_width=True)
+        st.caption("Useful for a traffic centre: these are where live watching adds most over a fixed timetable.")
+    sig = dcam[dcam["weather_p"] < 0.05].sort_values("weather_p")
+    with st.expander(f"Cameras where weather may matter ({len(sig)} of {len(dcam)}): treat as leads, not findings"):
+        st.write(
+            f"Per camera, weather was tested the same way (whole days shuffled). {len(sig)} cameras pass at p < 0.05, against "
+            f"about {0.05 * len(dcam):.0f} expected by chance; a naive F-test that treats every hour as independent would flag "
+            f"{int((dcam['weather_p_ftest'] < 0.05).sum())}. All cameras share the same seven days of weather, so these tests "
+            "are not independent, and the city-wide test above finds nothing: check these cameras' images on wet days before "
+            "drawing conclusions."
+        )
+        sg = sig.copy()
+        sg["Camera"] = sg["camera_id"].map(lambda c: label(c, names))
+        st.dataframe(sg[["Camera", "weather_adds", "weather_adds_null_mean", "weather_p", "weather_p_ftest"]].rename(
+            columns={"weather_adds": "Weather adds (R²)", "weather_adds_null_mean": "Shuffled-day average",
+                     "weather_p": "p (day shuffle)", "weather_p_ftest": "p (naive F-test)"}).round(3),
+            hide_index=True, use_container_width=True)
+
+    st.caption(
+        "Limits: one week (one of each weekday, two weekend days), daytime only, counts from YOLO (about 1 vehicle in 5 missed). "
+        "R² shares describe this week; a factor that did not vary this week (e.g. a holiday, a flood) cannot show up. "
+        "Code: src/drivers.py; write-up: docs/drivers.md."
+    )
+
+
+with tab_drv:
+    render_drivers()
+
+# ============================================================ 5. DATA QUALITY
 with tab_dq:
     st.subheader("What the pipeline kept")
     n_in = int(audit.loc[audit["stage"] == "bronze.cctv_images", "n_rows"].iloc[0])
