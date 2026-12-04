@@ -20,6 +20,7 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 import analysis as A
+from camera_names import display_names
 
 EXPORT = Path(__file__).resolve().parents[1] / "data" / "export"
 
@@ -61,6 +62,9 @@ def load(stamp: float):  # `stamp` (files' mtime) is only a cache key, so re-exp
     profile = pd.read_parquet(EXPORT / "camera_profile.parquet")
     audit = pd.read_parquet(EXPORT / "pipeline_audit.parquet")
     cover = pd.read_parquet(EXPORT / "image_coverage.parquet")
+    nm = display_names(profile)  # readable place names (the gold labels come from file names and are cut at ~27 characters)
+    hourly["name_th"] = hourly["camera_id"].map(nm)
+    profile["name_th"] = profile["camera_id"].map(nm)
     return hourly, profile, audit, cover
 
 
@@ -97,7 +101,7 @@ day = hourly[hourly["light_group"] == "day"]
 
 st.title("Bangkok CCTV traffic, 25–31 Aug 2026")
 st.caption(
-    "100 BMA cameras · vehicles counted by YOLOv8 (confidence 0.15) on 60,125 usable images · congestion index = vehicles ÷ the camera's own "
+    "100 BMA cameras · vehicles counted by YOLOv8 (confidence 0.15) on 60,125 usable images (YOLO ran on 60,679; 554 frozen frames are left out of the analysis) · congestion index = vehicles ÷ the camera's own "
     "95th percentile (so cameras are comparable). Counts are relative: people checked 508 boxes and found "
     "95% real vehicles, but only about 77% of vehicles get a box (fewer motorcycles and after dusk)."
 )
@@ -132,7 +136,7 @@ with tab_map:
     if hour >= 19 or hour == 6:
         st.warning("Dusk/night hours: the detector misses small vehicles seen only as headlights, so values here read low. "
                    "Compare against other cameras at the same hour, not against daytime.", icon="🌙")
-    left, right = st.columns([2.2, 1])
+    left, right = st.columns([1.5, 1])
     with left:
         deck = pdk.Deck(
             layers=[pdk.Layer("ScatterplotLayer", data=m, get_position="[lng, lat]", get_fill_color="color",
@@ -156,7 +160,8 @@ with tab_map:
         st.subheader("Busiest at this time")
         top = m.sort_values(col, ascending=False).head(10)[["camera_id", "name_th", "value"]]
         top.columns = ["Camera", "Name", metric]
-        st.dataframe(top, hide_index=True, use_container_width=True)
+        st.dataframe(top, hide_index=True, use_container_width=True,
+                     column_config={"Name": st.column_config.TextColumn("Name", width="large")})
 
 # ====================================================== 2. PROFILES + GROUPS
 with tab_prof:
@@ -213,7 +218,8 @@ with tab_prof:
         tbl = profile.merge(assign, on="camera_id", how="left")
         tbl["group"] = tbl["cluster"].map(cl_names)
         st.dataframe(tbl[["camera_id", "name_th", "group", "avg_vehicles_day", "avg_vehicles_weekday", "avg_vehicles_weekend",
-                          "peak_hour_day", "n_school", "n_mall", "n_rail_station"]].round(2), hide_index=True)
+                          "peak_hour_day", "n_school", "n_mall", "n_rail_station"]].round(2), hide_index=True,
+                     column_config={"name_th": st.column_config.TextColumn("name_th", width="large")})
 
     st.divider()
     st.subheader("Compare one camera with the city")
@@ -391,7 +397,7 @@ with tab_dq:
 
     st.markdown("##### Coverage: images per camera per day")
     heat = cover.pivot(index="camera_id", columns="service_date", values="n_received").fillna(0)
-    hf = px.imshow(heat.values, x=list(heat.columns), y=[label(c, names)[:34] for c in heat.index], aspect="auto",
+    hf = px.imshow(heat.values, x=list(heat.columns), y=[label(c, names)[:48] for c in heat.index], aspect="auto",
                    color_continuous_scale=SEQ, labels=dict(color="Images"))
     hf.update_yaxes(showticklabels=False)
     st.plotly_chart(style(hf, 380), use_container_width=True, theme="streamlit")
