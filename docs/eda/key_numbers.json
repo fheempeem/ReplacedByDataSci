@@ -1,0 +1,250 @@
+{
+ "camera_hours": 10574,
+ "day_camera_hours": 8433,
+ "cameras": 100,
+ "images_by_day": {
+  "2026-08-25": 8937,
+  "2026-08-26": 8953,
+  "2026-08-27": 7438,
+  "2026-08-28": 9015,
+  "2026-08-29": 8964,
+  "2026-08-30": 9002,
+  "2026-08-31": 9010
+ },
+ "lowest_day": {
+  "date": "2026-08-27",
+  "images": 7438,
+  "typical": 8983
+ },
+ "lowest_day_hour_ratio": {
+  "6": 0.03,
+  "7": 0.15,
+  "8": 0.19,
+  "9": 1.0,
+  "10": 1.0,
+  "11": 1.0,
+  "12": 1.0,
+  "13": 1.0,
+  "14": 1.0,
+  "15": 0.99,
+  "16": 1.0,
+  "17": 1.0,
+  "18": 1.0,
+  "19": 1.0,
+  "20": 1.0,
+  "21": 1.09
+ },
+ "hours_with_images": [
+  6,
+  21
+ ],
+ "images_per_camera": {
+  "min": 604,
+  "median": 613,
+  "max": 631
+ },
+ "completeness_pct": {
+  "min": 95.9,
+  "median": 97.3,
+  "max": 100.2
+ },
+ "total_images": 61319,
+ "set_aside": {
+  "blank white frame": 505,
+  "frozen frame": 585,
+  "glitch / test card": 135
+ },
+ "glitch_reasons": {
+  "unreadable": 55,
+  "test_card": 33,
+  "glitch_gray": 31,
+  "glitch_green": 16
+ },
+ "received": 61319,
+ "light_regime_share_pct": {
+  "day": 82.0,
+  "night": 14.7,
+  "twilight": 3.3
+ },
+ "peak_hour_all": 17,
+ "vehicles_by_hour": {
+  "6": 6.8,
+  "7": 9.1,
+  "8": 9.7,
+  "9": 9.4,
+  "10": 9.5,
+  "11": 10.0,
+  "12": 10.2,
+  "13": 10.1,
+  "14": 10.2,
+  "15": 10.1,
+  "16": 10.6,
+  "17": 11.0,
+  "18": 8.5,
+  "19": 5.6,
+  "20": 4.8,
+  "21": 4.8
+ },
+ "weekday_vs_weekend_ci": {
+  "false": 0.557,
+  "true": 0.446
+ },
+ "vehicles_by_weekday": {
+  "Mon": 8.9,
+  "Tue": 9.4,
+  "Wed": 9.8,
+  "Thu": 9.4,
+  "Fri": 9.7,
+  "Sat": 8.0,
+  "Sun": 7.2
+ },
+ "vehicle_mix_day_pct": {
+  "car": 73.7,
+  "motorcycle": 9.8,
+  "bus": 4.0,
+  "truck": 12.5
+ },
+ "busiest": [
+  {
+   "camera_id": "112",
+   "avg_vehicles_day": 22.9
+  },
+  {
+   "camera_id": "277",
+   "avg_vehicles_day": 22.6
+  },
+  {
+   "camera_id": "11",
+   "avg_vehicles_day": 21.8
+  },
+  {
+   "camera_id": "124",
+   "avg_vehicles_day": 17.9
+  },
+  {
+   "camera_id": "1195",
+   "avg_vehicles_day": 17.0
+  }
+ ],
+ "quietest": [
+  {
+   "camera_id": "370",
+   "avg_vehicles_day": 2.9
+  },
+  {
+   "camera_id": "619",
+   "avg_vehicles_day": 2.6
+  },
+  {
+   "camera_id": "170",
+   "avg_vehicles_day": 2.2
+  }
+ ],
+ "camera_avg_vehicles_day": {
+  "count": 100.0,
+  "mean": 9.7,
+  "std": 4.4,
+  "min": 2.2,
+  "25%": 6.6,
+  "50%": 9.2,
+  "75%": 12.6,
+  "max": 22.9
+ },
+ "peak_hour_cameras": {
+  "7": 7,
+  "8": 11,
+  "9": 4,
+  "11": 10,
+  "12": 10,
+  "13": 6,
+  "14": 7,
+  "15": 4,
+  "16": 6,
+  "17": 25,
+  "18": 10
+ },
+ "rain_share_camera_hours_ge_1mm_pct": 19.8,
+ "pm25": {
+  "count": 10574.0,
+  "mean": 7.3,
+  "std": 5.2,
+  "min": 1.8,
+  "25%": 4.1,
+  "50%": 5.4,
+  "75%": 9.3,
+  "max": 45.1
+ },
+ "pm25_distinct_values_per_hour": 4,
+ "ci_by_rain_bin_mean": {
+  "dry (<0.1 mm)": 0.531,
+  "drizzle (0.1-1)": 0.557,
+  "rain (1-5)": 0.548,
+  "heavy (>5)": 0.544
+ },
+ "ci_by_rain_bin_n": {
+  "dry (<0.1 mm)": 2559,
+  "drizzle (0.1-1)": 3812,
+  "rain (1-5)": 2011,
+  "heavy (>5)": 51
+ },
+ "ci_by_pm25_fifth": [
+  {
+   "pm25": 2.9,
+   "ci": 0.524,
+   "n": 1688
+  },
+  {
+   "pm25": 4.2,
+   "ci": 0.52,
+   "n": 1825
+  },
+  {
+   "pm25": 5.3,
+   "ci": 0.568,
+   "n": 1550
+  },
+  {
+   "pm25": 7.6,
+   "ci": 0.553,
+   "n": 1745
+  },
+  {
+   "pm25": 12.3,
+   "ci": 0.572,
+   "n": 1625
+  }
+ ],
+ "poi_spearman": {
+  "n_university": -0.35,
+  "n_bus_stop": -0.06,
+  "n_market": -0.03,
+  "n_school": 0.03,
+  "n_rail_station": 0.07,
+  "n_mall": 0.1,
+  "n_traffic_signal": 0.18,
+  "n_hospital": 0.2
+ },
+ "poi_counts_mean": {
+  "n_school": 0.7,
+  "n_university": 0.2,
+  "n_hospital": 0.2,
+  "n_mall": 1.2,
+  "n_market": 0.6,
+  "n_bus_stop": 4.2,
+  "n_rail_station": 0.3,
+  "n_traffic_signal": 1.1
+ },
+ "coord_source": {
+  "bma": 79,
+  "manual": 15,
+  "nominatim": 6
+ },
+ "lat_range": [
+  13.698,
+  13.824
+ ],
+ "lng_range": [
+  100.395,
+  100.63
+ ]
+}
