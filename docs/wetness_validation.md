@@ -46,18 +46,18 @@ Round 2 (people) replaces round 1 (one AI labeller, 60 images), kept at the bott
   (0.01 when shuffled), i.e. it behaves like a city-wide condition, not per-camera noise.
 * Wetness is highest on Sat 29 Aug (0.45) and still high on Sun 30 (0.37); lowest Tue-Wed (~0.25). Open-Meteo puts more rain on
   Thu-Fri than the pictures show.
-* It also drifts upward through the afternoon (0.22 at 10:00, 0.61 at 18:00) because the light falls: a light artefact, removed
+* It also drifts upward through the afternoon (0.21 at 10:00, 0.61 at 18:00) because the light falls: a light artefact, removed
   in the traffic analysis by comparing the same camera at the same hour on different days.
-* Spearman correlation with Open-Meteo rain is only 0.19-0.21.
+* Spearman correlation with Open-Meteo rain is only 0.18 over all daytime camera-hours (0.06 on weekdays, 0.42 at the weekend, when the wet day and the rainy day coincide).
 
 ## Effect on traffic (daytime congestion index, per +1 SD of each measure)
 Same fixed-effects design as before (camera x hour-of-day x weekday/weekend), 95% bootstrap interval over cameras:
 
 | measure | all days | weekdays only |
 |---|---|---|
-| Open-Meteo rain | +0.1% (-0.4, +0.5) | -0.4% (-1.0, +0.1) |
-| image wetness score | +0.6% (-0.2, +1.4) | +0.8% (-0.2, +1.8) |
-| share of images with p_wet >= 0.5 | -0.4% (-1.2, +0.3) | -0.4% (-1.1, +0.4) |
+| Open-Meteo rain | +0.2% (-0.2, +0.7) | -0.3% (-0.8, +0.2) |
+| image wetness score | +0.6% (-0.1, +1.4) | +0.9% (-0.1, +1.8) |
+| share of images with p_wet >= 0.5 | -0.4% (-1.0, +0.3) | -0.2% (-1.0, +0.5) |
 
 **Conclusion:** no detectable effect of rain/wetness on daytime congestion in this week, and the better wetness measure does not
 change that. The intervals bound the effect within roughly +-2% per SD. Caveats: one week, heavy rain is rare, and YOLO may also

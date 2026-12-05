@@ -163,10 +163,10 @@
   "17": 25,
   "18": 10
  },
- "rain_share_camera_hours_ge_1mm_pct": 19.8,
+ "rain_share_camera_hours_ge_1mm_pct": 19.7,
  "pm25": {
   "count": 10574.0,
-  "mean": 7.3,
+  "mean": 7.4,
   "std": 5.2,
   "min": 1.8,
   "25%": 4.1,
@@ -174,70 +174,70 @@
   "75%": 9.3,
   "max": 45.1
  },
- "pm25_distinct_values_per_hour": 4,
+ "pm25_distinct_values_per_hour": 5,
  "ci_by_rain_bin_mean": {
-  "dry (<0.1 mm)": 0.531,
+  "dry (<0.1 mm)": 0.53,
   "drizzle (0.1-1)": 0.557,
-  "rain (1-5)": 0.548,
-  "heavy (>5)": 0.544
+  "rain (1-5)": 0.549,
+  "heavy (>5)": 0.54
  },
  "ci_by_rain_bin_n": {
-  "dry (<0.1 mm)": 2559,
-  "drizzle (0.1-1)": 3812,
-  "rain (1-5)": 2011,
-  "heavy (>5)": 51
+  "dry (<0.1 mm)": 2565,
+  "drizzle (0.1-1)": 3809,
+  "rain (1-5)": 2007,
+  "heavy (>5)": 52
  },
  "ci_by_pm25_fifth": [
   {
-   "pm25": 2.9,
-   "ci": 0.524,
-   "n": 1688
+   "pm25": 3.0,
+   "ci": 0.527,
+   "n": 1873
   },
   {
-   "pm25": 4.2,
+   "pm25": 4.3,
    "ci": 0.52,
-   "n": 1825
+   "n": 1601
   },
   {
    "pm25": 5.3,
-   "ci": 0.568,
-   "n": 1550
+   "ci": 0.57,
+   "n": 1672
   },
   {
-   "pm25": 7.6,
-   "ci": 0.553,
-   "n": 1745
+   "pm25": 7.7,
+   "ci": 0.547,
+   "n": 1656
   },
   {
    "pm25": 12.3,
-   "ci": 0.572,
-   "n": 1625
+   "ci": 0.571,
+   "n": 1631
   }
  ],
  "poi_spearman": {
-  "n_university": -0.35,
-  "n_bus_stop": -0.06,
-  "n_market": -0.03,
-  "n_school": 0.03,
-  "n_rail_station": 0.07,
-  "n_mall": 0.1,
-  "n_traffic_signal": 0.18,
-  "n_hospital": 0.2
+  "n_university": -0.36,
+  "n_bus_stop": -0.05,
+  "n_market": -0.04,
+  "n_school": 0.01,
+  "n_rail_station": 0.06,
+  "n_mall": 0.08,
+  "n_hospital": 0.2,
+  "n_traffic_signal": 0.21
  },
  "poi_counts_mean": {
   "n_school": 0.7,
   "n_university": 0.2,
   "n_hospital": 0.2,
-  "n_mall": 1.2,
+  "n_mall": 1.3,
   "n_market": 0.6,
   "n_bus_stop": 4.2,
   "n_rail_station": 0.3,
-  "n_traffic_signal": 1.1
+  "n_traffic_signal": 1.0
  },
  "coord_source": {
-  "bma": 79,
-  "manual": 15,
-  "nominatim": 6
+  "bma": 84,
+  "manual": 11,
+  "nominatim": 4
  },
  "lat_range": [
   13.698,

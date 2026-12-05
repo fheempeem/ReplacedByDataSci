@@ -66,7 +66,7 @@ Image counts, so the numbers do not look inconsistent: 61,319 images arrive; 505
   precision 0.95, recall 0.77 at 0.15 versus 0.97 / 0.62 at 0.25 (`python src/round2_eval.py --inbox data/labeling-friends`). Mean vehicles per image rose from 7.1 to 9.0.
   Counts are still below the real number (about 1 vehicle in 5 has no box; people counting images without boxes found YOLO at 0.25 caught
   62% by day and 48% at dusk/night): patterns are trustworthy, absolute counts are too low. See `docs/yolo_validation.md`; the old results are kept in `data/backup/`.
-* **Coordinates**: 100 of 100 cameras have a map position (79 BMA, 6 Nominatim, 15 picked by hand: `reference/manual_camera_coordinates.csv`). BMA's public list is unstable
+* **Coordinates**: 99 of 100 cameras have a map position (84 BMA, 4 Nominatim, 11 picked by hand: `reference/manual_camera_coordinates.csv`). Camera 1362 (Samsen junction) is left without one on purpose (`UNVERIFIED` in `src/scrape_cameras.py`): its traffic is used, but it is not on the map and not in place-based analyses. Where the BMA page later listed a camera that was picked by hand, BMA wins; the four such cameras (1060, 178, 179, 196) agreed with our hand-picked point to within 12-27 m. BMA's public list is unstable
   (the same URL returned 372 rows, later 291), so the 79 project cameras that BMA lists are kept in
   `reference/bma_camera_coordinates.csv` (cameras with no images in this dataset were removed), which is merged into each run. Keep that file in version control.
 * **Rain**: Open-Meteo rain is only a moderate match for what the cameras show (daytime AUC 0.69), so the project also uses an
