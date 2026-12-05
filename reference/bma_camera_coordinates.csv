@@ -27,8 +27,11 @@
 170,สะพานลอยใกล้โรงพยาบาลวุฒิสมเด็จย่า ถนนพหลโยธิน,Footbridge near  Nawati Somdet Ya Hospital on Phahon Yothin Road,รถมาจากอนุสาวรีย์ชัยสมรภูมิ มุ่งหน้าไปแยกสะพานควาย,From Victory Monument towards Saphan Khwai Intersection,13.78402,100.54611
 176,สะพานลอยหน้าสวนจตุจักร ถนนพหลโยธิน,Footbridge in front of Chatuchak Park on Phahon Yothin Road,รถมาจากแยกลาดพร้าว มุ่งหน้าไปแยกกำแพงเพชร,From Lat Phrao Intersection towards Kamphaeng Phet Intersection,13.80161,100.55333
 177,สะพานลอยหน้าสวนจตุจักร ถนนพหลโยธิน,Footbridge in front of Chatuchak Park on Phahon Yothin Road,รถมาจากกำแพงเพชร มุ่งหน้าไปแยกลาดพร้าว,From Kamphaeng Phet Intersection towards Lat Phrao Intersection,13.80162,100.553
+178,สะพานลอยหน้า โรงพยาบาลพญาไท 2 ถนนพหลโยธิน,Footbridge in front of  PHYATHAI HOSPITAL 2 on Phahon Yothin Road,รถมาจากแยกสะพานควาย มุ่งหน้าไปอนุสาวรีย์ชัยสมรภูมิ,From Saphan Khwai Intersection towards Victory Monument,13.76938,100.54086
+179,สะพานลอยหน้า โรงพยาบาลพญาไท 2 ถนนพหลโยธิน,Footbridge in front of  PHYATHAI HOSPITAL 2 on Phahon Yothin Road,รถมาจากอนุสาวรีย์ชัยสมรภูมิ มุ่งหน้าไปแยกสะพานควาย,From Victory Monument towards Saphan Khwai Intersection,13.76937,100.5407
 186,โครงสร้างป้ายบอกทางขึ้นสะพานพระราม 3 ถนนรัชดาภิเษก,Directional sign to Rama 3 Bridge on Ratchadaphisek Road,รถมาจากแยกรัชดา-นราธิวาส มุ่งหน้าไปแยกด่วนสาธุประดิษฐ์,From Ratchada-Naradhiwas Intersection towards Sathu Pradit Intersection,13.69827,100.54035
 188,สะพานลอยใกล้ซอยพระรามที่ 3 ซอย 68 ถนนพระรามที่ 3,Footbridge near Soi Rama 3 Soi68 on Rama 3 Road,รถมาจากแยก ณ ระนอง มุ่งหน้าไปแยกนางลิ้นจี่,From Na Ranong Intersection towards Nang Linchi Intersection,13.7031,100.54591
+196,สะพานลอยหน้าแมคโคร ถนนนราธิวาสราชนครินทร์,Footbridge in front of Makro on Narathiwas Road,รถมาจากแยกสาทร-นราธิวาส มุ่งหน้าไปแยกจันทน์-นราธิวาส,From Sathon-Naradhiwas Intersection towards Chan-Naradhiwas Intersection,13.70981,100.53647
 206,สะพานลอยใกล้ซอยนราธิวาสราชนครินทร์ 20 ถนนนราธิวาสราชนครินทร์,Footbridge near Soi Narathiwas 20 on Narathiwas Road,รถมาจากแยกรัชดา-นราธิวาส มุ่งหน้าไปแยกจันทน์-นราธิวาส,From Ratchada-Naradhiwas Intersection towards Chan-Naradhiwas Intersection,13.70545,100.53835
 211,สะพานลอยใกล้ซอยรัชดาภิเษก 3 ถนนรัชดาภิเษก,Footbridge near Soi Ratchadaphisek 3 on Ratchadaphisek Road,รถมาจากแยกพระราม 9 มุ่งหน้าไปแยกเทียมร่วมมิตร,From Rama 9 Intersection towards Thiam Ruam Mit Intersection,13.76174,100.56672
 212,สะพานลอยใกล้บิ๊กซีรัชดา ถนนรัชดาภิเษก,Footbridge near Big C Ratchadaphisek on Ratchadaphisek Road,รถมาจากแยกเทียมร่วมมิตร มุ่งหน้าไปแยกพระราม 9,From Thiam Ruam Mit Intersection towards Rama 9 Intersection,13.76772,100.57165
@@ -46,6 +49,7 @@
 301,แยกอู่ทองนอก,Aoo Tong Nok Intersection,รถมุ่งหน้าแยกการเรือน,Towards Kanruean Intersection,13.77215,100.50944
 332,แยกราชวัตร,Rat Cha Wat Intersection,รถมุ่งหน้าแยกพิชัย,Towards Phi Chai Intersection,13.77951,100.52231
 363,แยกเขตดุสิต,Khatdusit Intersection,แยกเขตดุสิต,From Ratchawithi Intersection,13.77652,100.52067
+395,แยกเสาชิงช้า,Sao Chingcha Intersection,แยกเสาชิงช้า,Sao Chingcha Intersection,13.7517,100.50174
 432,ทางแยกสามย่าน,Pathum Wan  Intersection,ทางแยกสามย่าน,From Ratchathewi Intersection,13.73258,100.52896
 500,ทางแยกมิตรสัมพันธ์,Pra Tu Num Intersection,รถมุ่งหน้าไปแยกราชประสงค์,Towards Ratchaprasong Intersection,13.75001,100.54103
 529,จุดตัดถนนพุทธมณฑลสาย2 ฝั่งขาเข้า,Henri Dunant Intersection,ถนนพุทธมณฑลสาย 2  ขาเข้า,From Sala Daeng Intersection,13.78462,100.39461
@@ -66,6 +70,7 @@
 939,TF-KP-04 แยกมหาดไทย,connect BMAcctv,แยกมหาดไทย,connect BMAcctv,13.76061,100.62467
 1028,แยกสะพานแดง,Red Bridge Intersection,แยกสะพานแดง,Red Bridge Intersection,13.79343,100.52996
 1039,ใกล้สะพานนริศดำรัส คลองมหานาค ถนนจักรพรรดิพงษ์,Near the police box on Rama 4 Road (Inbound),รถมุ่งหน้าไปแยกหลานหลวง,From Silom-Naradhiwas Intersection towards Sathon-Naradhiwas Intersection,13.75485,100.50949
+1060,หน้าโรงเรียนสายปัญญา ถนนกรุงเกษม,"In front of Sai Panya School, Krung Kasem Road",รถมุ่งหน้าไปถนนพระรามที่1,from Rama 1 Road,13.74295,100.51573
 1070,สะพานลอยใกล้ซอยพหลโยธิน 18/2 ถนนพหลโย,Footbridge near Soi Phahon Yothin 18/2 on Phahon Yothin Road,รถมาจากกำแพงเพชร มุ่งหน้าไปแยกลาดพร้าว,From Kamphaeng Phet Intersection towards Lat Phrao Intersection,13.8085,100.55705
 1071,แยกกำแพงเพชร ด้านถนนพหลโยธิน,Central barrier near Soi Phahon Yothin 18  on Kamphaeng Phet Road,รถมาจากแยกลาดพร้าว,From Soi Phahon Yothin 18,13.79787,100.5512
 1076,สะพานลอยใกล้ซอยเทอดไท 21 ถนนราชพฤกษ์,Footbridge near Soi Thoet Thai 21 on Ratchaphruek Road,รถมาจากแยกตากสิน มุ่งหน้าไปแยกรัชดา-ราชพฤกษ์,From Taksin Intersection towards Ratchada-Ratchaphruek Intersection,13.71838,100.48378

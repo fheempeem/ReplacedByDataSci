@@ -9,7 +9,7 @@ Source 1 (preferred, coord_source='bma'): BMA traffic platform public page http:
   same coordinates even when the live page happens to omit cameras.
 Source 2 (fallback, coord_source='nominatim'): OSM Nominatim geocoding of the camera name, only for cameras absent
   from every BMA source, and accepted only inside a Bangkok bounding box.
-Cameras neither source resolves keep NULL lat/lng and are excluded from the map only.
+Cameras neither source resolves keep NULL lat/lng and are excluded from the map only. UNVERIFIED lists cameras kept at NULL on purpose.
 
 Re-runs: cameras already resolved from BMA are kept. Cameras that are NULL or only Nominatim-resolved are checked against
 BMA again (upgraded to 'bma' if BMA lists them now) but are NOT sent to Nominatim a second time.
@@ -37,6 +37,9 @@ TABLE = ("bronze", "camera_locations")
 RAW_SCRAPE = ROOT / "data" / "raw_scrape"
 REFERENCE_CSV = ROOT / "reference" / "bma_camera_coordinates.csv"
 MANUAL_CSV = ROOT / "reference" / "manual_camera_coordinates.csv"  # coordinates picked by hand on a map (camera_id, lat, lng)
+# Cameras whose position could not be confirmed against the pictures. They keep NULL lat/lng (excluded from the map and from every
+# place-based analysis; the traffic data itself is used) and are never sent to Nominatim.
+UNVERIFIED = {"1362": "Samsen intersection: Nominatim only gave the centre of the junction and the exact spot could not be confirmed"}
 BMA_FETCHES = 3
 BMA_FETCH_GAP_S = 2
 
@@ -187,6 +190,10 @@ def run() -> dict:
         if cid in manual:  # hand-picked position beats Nominatim's guess (BMA, when it lists the camera, still wins)
             if existing.get(cid) != "manual":
                 rows.append((cid, None, name, None, None, manual[cid][0], manual[cid][1], "manual", str(MANUAL_CSV.name)))
+            continue
+        if cid in UNVERIFIED:  # no coordinates on purpose (see UNVERIFIED); rewrite once if an older run stored a Nominatim point
+            if cid not in existing or existing[cid] is not None:
+                rows.append((cid, None, name, None, None, None, None, None, "unverified"))
             continue
         if cid in existing:  # already tried (resolved or not): do not ask Nominatim again on every run
             continue

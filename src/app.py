@@ -106,7 +106,7 @@ st.caption(
     "95% real vehicles, but only about 77% of vehicles get a box (fewer motorcycles and after dusk)."
 )
 
-tab_map, tab_prof, tab_env, tab_dq = st.tabs(["① Map", "② Profiles & groups", "③ Rain, air & anomalies", "④ Data quality"])
+tab_map, tab_prof, tab_env, tab_dq = st.tabs(["1. Map", "2. Profiles & groups", "3. Rain, air & anomalies", "4. Data quality"])
 
 # =============================================================== 1. MAP
 with tab_map:
@@ -154,8 +154,8 @@ with tab_map:
             f'font-size:12px;color:{MUTED}"><span>{lo:g} (lighter)</span><span>{hi:g}+ (darker)</span></div></div>',
             unsafe_allow_html=True,
         )
-        st.caption(f"{len(m)} cameras shown. {int(profile['lat'].isna().sum())} cameras have no coordinates "
-                   "(BMA list does not publish them) and are excluded from the map only.")
+        st.caption(f"{len(m)} cameras shown. {int(profile['lat'].isna().sum())} camera(s) without a confirmed position "
+                   "(camera 1362: the exact spot could not be verified) are left off the map only; their traffic is still counted elsewhere.")
     with right:
         st.subheader("Busiest at this time")
         top = m.sort_values(col, ascending=False).head(10)[["camera_id", "name_th", "value"]]
@@ -367,11 +367,12 @@ with tab_dq:
     n_rej = int(audit.loc[audit["stage"] == "silver.rejected_images", "n_rows"].iloc[0])
     n_ok = int(audit.loc[audit["stage"] == "silver.image_features", "n_rows"].iloc[0])
     n_frozen = int(audit.loc[audit["stage"] == "silver.image_features (frozen)", "n_rows"].iloc[0])
+    n_det = int(audit.loc[audit["stage"] == "silver.detections", "n_rows"].iloc[0])  # YOLO skips the 135 images set aside by image_scan
     n_used = int(hourly["n_images"].sum())
     n_dark = int(audit.loc[audit["stage"] == "silver.light_regime (dark)", "n_rows"].iloc[0])
     fl = pd.DataFrame({
         "stage": ["Received (bronze)", "Passed quality checks (silver)", "Detected by YOLO (silver)", "Used in gold averages"],
-        "images": [n_in, n_ok, n_ok, n_used],
+        "images": [n_in, n_ok, n_det, n_used],
     })
     ff = px.bar(fl, y="stage", x="images", orientation="h", text=fl["images"].map(lambda v: f"{v:,}"))
     ff.update_traces(marker_color=[SEQ[2], SEQ[3], SEQ[4], SEQ[5]], marker_cornerradius=4, textposition="outside")
@@ -380,7 +381,7 @@ with tab_dq:
     st.plotly_chart(style(ff, 260), use_container_width=True, theme="streamlit")
     q1, q2, q3, q4 = st.columns(4)
     q1.metric("Rejected (blank / unreadable)", f"{n_rej:,}", help="Camera returned a blank frame; kept in bronze with the reason in silver.rejected_images")
-    q2.metric("Frozen-frame images excluded", f"{n_frozen:,}", help="Near-identical to the previous frame of the same camera")
+    q2.metric("Frozen-frame images excluded", f"{n_frozen:,}", help="Near-identical to the previous frame of the same camera. 554 of them were among the images YOLO ran on, the other 31 were already set aside as glitches")
     q3.metric("Dusk / night images", f"{n_dark:,}", help="Flagged by sun position; detector under-counts here")
     q4.metric("Cameras with map position", f"{int(profile['lat'].notna().sum())} / {len(profile)}")
     n_prob = int(cover["n_problem"].sum()) if "n_problem" in cover.columns else 0
@@ -405,7 +406,7 @@ with tab_dq:
     st.markdown("##### Data sources & caveats")
     src = pd.DataFrame([
         ("CCTV images", "BMA traffic platform (course dataset)", "61,319 JPEGs, 100 cameras, ~10-min cadence, 06:00–21:00"),
-        ("Camera coordinates", "bmatraffic.com page (79) + OSM Nominatim (6) + picked by hand on a map (15)", "all cameras resolved; excluded from maps only"),
+        ("Camera coordinates", "bmatraffic.com page (84) + OSM Nominatim (4) + picked by hand on a map (11)", "99 of 100 cameras have a position; camera 1362 could not be confirmed and is left off the map"),
         ("Rain / weather", "Open-Meteo archive (reanalysis), 3×3 grid", "Hourly; ~52% of hours show ≥0.1 mm so a 1 mm threshold is used"),
         ("Wetness from images", "CLIP ViT-B/16 zero-shot on every image", "Daytime only; checked by 5 people on 150 fresh images (AUC 0.95 vs 0.69 for Open-Meteo rain), unusable after dusk"),
         ("PM2.5", "Open-Meteo air quality (CAMS model)", "Modelled on a ~40 km grid (≈4 distinct values over the city), not station readings; Air4Thai has no data for these dates"),

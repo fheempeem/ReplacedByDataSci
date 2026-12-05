@@ -16,20 +16,16 @@ import pandas as pd
 
 REFERENCE = Path(__file__).resolve().parents[1] / "reference" / "bma_camera_coordinates.csv"
 
-# The 21 cameras with no BMA row. Their file names are cut mid-word or carry a '-' that is a space; each entry is the
+# The cameras with no BMA row (17 since the BMA list grew; this table was written for 21). Their file names are cut mid-word or carry a '-' that is a space; each entry is the
 # file-name label with the cut fragment dropped (nothing is guessed that the file name does not already say).
 MANUAL = {
     "26": "แยกบุคคโล ด้านถนนเจริญนคร",
     "32": "แยกบางยี่เรือ ด้านถนนเทอดไท",
-    "178": "สะพานลอยหน้าโรงพยาบาลพญาไท",
-    "179": "สะพานลอยหน้าโรงพยาบาลพญาไท",
     "194": "สะพานลอยใกล้ปากซอยคอนแวนต์",
-    "196": "สะพานลอยหน้าแมคโคร",
     "230": "ปากซอยระนอง 2 ถนนพระรามที่ 5",
     "411": "แนวถนนพระอาทิตย์ 2",
     "412": "แนวถนนพระอาทิตย์ 2",
     "413": "แนวถนนตะนาว 1",
-    "1060": "หน้าโรงเรียนสายปัญญา",
     "1063": "ตรงข้ามพระตำหนักจิตรลดารโหฐาน",
     "1195": "แยกบุคคโล (ถนนมไหสวรรค์ ขาเข้า)",
     "1070": "สะพานลอยใกล้ซอยพหลโยธิน 18/2 ถนนพหลโยธิน",  # BMA's own name is cut at 38 characters
