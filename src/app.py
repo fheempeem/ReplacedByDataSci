@@ -1,14 +1,17 @@
 """Bangkok CCTV traffic dashboard (Streamlit + pydeck + plotly).
 
 Run:  uv run streamlit run src/app.py
-Reads only data/export/*.parquet (made by src/export_gold.py). Four tabs, one per project component:
+Reads data/export/*.parquet (made by src/export_gold.py); tab 5 also shows the charts written by src/where_when.py and src/weekend_pattern.py.
+Five tabs:
   1 Map            where / when is traffic heavy
   2 Profiles       hourly shape per camera + K-Means groups
   3 Rain & air     does weather move traffic?  + anomalies
   4 Data quality   what the pipeline kept, rejected and assumed
+  5 Where & when   which cameras are busy all day, rush hours, the weekend pattern
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +26,7 @@ import analysis as A
 from camera_names import display_names
 
 EXPORT = Path(__file__).resolve().parents[1] / "data" / "export"
+DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 # Reference palette (validated, see dataviz skill): categorical slots 1-3 and the blue sequential ramp.
 BLUE, ORANGE, AQUA, YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
@@ -106,10 +110,18 @@ st.caption(
     "95% real vehicles, but only about 77% of vehicles get a box (fewer motorcycles and after dusk)."
 )
 
-tab_map, tab_prof, tab_env, tab_dq = st.tabs(["1. Map", "2. Profiles & groups", "3. Rain, air & anomalies", "4. Data quality"])
+tab_map, tab_prof, tab_env, tab_dq, tab_ww = st.tabs(
+    ["1. Map", "2. Profiles & groups", "3. Rain, air & anomalies", "4. Data quality", "5. Where & when"])
 
 # =============================================================== 1. MAP
 with tab_map:
+    st.info(
+        "**Main finding:** Bangkok's traffic rhythm is set by **time and place, not weather.** "
+        "On weekdays the city peaks around 17:00; at the weekend nobody peaks in the morning and most cameras peak at 11-14 h. "
+        "20 of the 100 cameras are busy all day. Rain shows no detectable effect and PM2.5 is inconclusive "
+        "(one week of data; details and limits in tab 5 and in docs/where_when.md).",
+        icon="💡",
+    )
     wk = day[~day["is_weekend"]]["avg_vehicles"].mean()
     we = day[day["is_weekend"]]["avg_vehicles"].mean()
     k1, k2, k3, k4 = st.columns(4)
@@ -129,6 +141,8 @@ with tab_map:
         sub = sub[sub["service_date"] == sel_day]
     m = sub.groupby(["camera_id", "name_th", "lat", "lng"], dropna=False)[col].mean().reset_index()
     m = m.dropna(subset=["lat", "lng"])
+    if m.empty:
+        st.warning("No usable images for this day and hour (for example the morning of 27 Aug, a collection gap). Pick another hour or day.", icon="⚠️")
     lo, hi = (0.0, 1.0) if col == "congestion_index" else (0.0, float(m[col].quantile(0.95)) if len(m) else 1.0)
     m["color"] = m[col].apply(lambda v: seq_color(v, lo, hi))
     m["value"] = m[col].round(2)
@@ -157,7 +171,12 @@ with tab_map:
         st.caption(f"{len(m)} cameras shown. {int(profile['lat'].isna().sum())} camera(s) without a confirmed position "
                    "(camera 1362: the exact spot could not be verified) are left off the map only; their traffic is still counted elsewhere.")
     with right:
-        st.subheader("Busiest at this time")
+        if metric == "Congestion index":
+            st.subheader("Closest to their own busiest level")
+            st.caption("Ranks each camera against its own usual peak, not against other cameras (every camera's 95th percentile is 1). "
+                       "Pick 'Vehicles per image' to rank by traffic.")
+        else:
+            st.subheader("Most vehicles per image at this time")
         top = m.sort_values(col, ascending=False).head(10)[["camera_id", "name_th", "value"]]
         top.columns = ["Camera", "Name", metric]
         st.dataframe(top, hide_index=True, use_container_width=True,
@@ -319,7 +338,9 @@ with tab_env:
         st.warning(
             "Read as an association only. PM2.5 here is a **model estimate** on a coarse (~40 km) grid, so Bangkok gets only "
             "about four distinct values, and it varies mostly from day to day: it can stand in for anything else that "
-            "differed between days. 10 µg/m³ is also about 3 SD, beyond what this week shows.",
+            "differed between days. 10 µg/m³ is also about 3 SD, beyond what this week shows. "
+            "The interval above resamples cameras, but PM2.5 differs only by day and hour, so it is **too narrow**: "
+            "treat this result as inconclusive, not as 'PM2.5 lowers traffic'.",
             icon="⚠️",
         )
 
@@ -421,3 +442,48 @@ with tab_dq:
         "but not seasonal or holiday effects; (4) vehicles are counted at YOLO confidence 0.15. Five people judged 508 boxes: 95% were real vehicles and about 77% of vehicles got a box (precision 0.95, recall 0.77), so counts understate by roughly a fifth, more at dusk/night and for motorcycles. Counts follow true traffic closely (rank correlation 0.89 with hand counts), so patterns hold but absolute numbers understate. See docs/verification_round2.md.",
         icon="ℹ️",
     )
+
+# ================================================================= 5. WHERE & WHEN
+def _load_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+with tab_ww:
+    ww = _load_json(DOCS / "where_when" / "where_when_numbers.json")
+    wkd = _load_json(DOCS / "weekend" / "weekend_numbers.json")
+    if ww is None or wkd is None:
+        st.warning("Run `uv run python src/where_when.py` and `uv run python src/weekend_pattern.py` first (they write the charts shown here).")
+    else:
+        ch, rs, ov = ww["chronic"], ww["rush"], wkd["overall"]
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Cameras busy all day", f"{ch['counts'].get('busy all day', 0)} / {ch['n_cameras']}",
+                  help="Top-quartile vehicles per image on weekdays and a flat profile across the day")
+        m2.metric("Weekday: peak 16-18 h", f"{rs['weekday']['peak_16_18']} cameras", help=f"{rs['weekday']['peak_7_9']} cameras peak at 07-09 h")
+        m3.metric("Weekend: peak 11-14 h", f"{rs['weekend']['peak_11_14']} cameras", help="No camera peaks at 07-08 h at the weekend")
+        m4.metric("Quieter at the weekend", f"{ov['quieter_count']} / {ov['n_cameras']}", help=f"Median weekend/weekday ratio {ov['median_ratio']:.2f}. Tab 1 shows 93 because it counts every camera-hour; here only camera-hours with at least 3 images")
+
+        st.subheader("Where: cameras that stay busy all day")
+        st.image(str(DOCS / "where_when" / "01_busy_all_day.png"), use_container_width=True)
+        st.caption("Vehicles per image depends on what a camera sees, so this ranks cameras roughly. The congestion index cannot rank cameras "
+                   "(each camera is scaled to its own 95th percentile).")
+        csv = DOCS / "where_when" / "chronic_cameras.csv"
+        if csv.exists():
+            tbl = pd.read_csv(csv, encoding="utf-8-sig", dtype={"camera_id": str})
+            tbl = tbl[tbl["type"] == "busy all day"][["camera_id", "name", "vehicles", "hourly_cv"]]
+            tbl.columns = ["Camera", "Name", "Vehicles per image", "Swing across hours"]
+            with st.expander("The cameras busy all day"):
+                st.dataframe(tbl.round(2), hide_index=True, use_container_width=True,
+                             column_config={"Name": st.column_config.TextColumn("Name", width="large")})
+
+        st.subheader("When: rush hours, weekday and weekend")
+        st.image(str(DOCS / "where_when" / "02_rush_hours.png"), use_container_width=True)
+        st.caption("Daytime 07-18 h only: a camera that peaks at 07:00 or 18:00 may really peak outside this window. Five weekdays, two weekend days.")
+
+        st.subheader("The weekend changes the pattern, and rail stations matter")
+        st.image(str(DOCS / "weekend" / "weekend_pattern.png"), use_container_width=True)
+        rail = next((p for p in wkd["places"] if p.get("place") == "rail station" and "difference" in p), None)
+        if rail:
+            st.caption(f"Cameras with a rail station within 300 m lose less traffic at the weekend: {rail['difference']:+.2f} "
+                       f"(95% interval {rail['ci95'][0]:+.2f} to {rail['ci95'][1]:+.2f}); the only one of 8 kinds of place that survives a "
+                       "Bonferroni correction. An exploratory association, not a cause.")
+        st.info("Details and limits: docs/where_when.md and docs/weekend_pattern.md (counts are YOLO counts, about 1 vehicle in 5 missed).", icon="ℹ️")

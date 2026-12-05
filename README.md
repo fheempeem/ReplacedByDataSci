@@ -53,6 +53,20 @@ effects and bootstrap intervals, anomaly z-scores).
 Image counts, so the numbers do not look inconsistent: 61,319 images arrive; 505 are rejected as blank; 135 more are glitches / test cards / unreadable
 (set aside); YOLO ran on **60,679**; 554 of those are frozen frames (a camera repeating the same picture), which gold leaves out, giving **60,125 usable images**.
 
+## Where and when is traffic heavy?
+
+`docs/where_when.md` (Thai text; `uv run python src/where_when.py`): 20 cameras are busy all day (e.g. Thiam Ruam Mit, Victory Monument,
+Ratchawithi 6), 5 are busy only at their peak. On weekdays the city-wide average peaks at 17:00 and 45 cameras peak at 16-18 h, 30 at
+07-09 h; at the weekend no camera peaks in the morning and 72 peak at 11-14 h. Counts are YOLO counts (about 1 in 5 vehicles missed), so they rank
+and compare cameras but are not true volumes; camera 'vehicles per image' also depends on what each camera sees.
+
+## Weekend pattern and rail stations
+
+`docs/weekend_pattern.md` (Thai text; `uv run python src/weekend_pattern.py`): 92 of 100 cameras are quieter at the weekend (median 0.82 of the weekday
+level), 8 are not (e.g. Wongwian Yai, Chatuchak Park). Cameras with a rail station within 300 m lose less traffic at the weekend (+0.08, 95% interval
++0.03 to +0.14; the only one of 8 kinds of place that survives a Bonferroni correction; also holds on Sunday and on Saturday alone). This is an
+exploratory association, not a cause.
+
 ## Do places around a camera change its traffic?
 
 Tested one hypothesis fixed in advance (`docs/school_morning.md`, `uv run python src/school_morning.py`): cameras with a school within 500 m
