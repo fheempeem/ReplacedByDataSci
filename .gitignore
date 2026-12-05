@@ -13,12 +13,6 @@ data/export/*
 .claude/
 mattpocock-skills/
 labeling/
-CheatSheet_*
-Embedded_CheatSheet.pdf
-Image_Classification_Cheatsheet.pdf
-cheatsheet.html
-Summary_DataScience.md
-สรุป_DataScience_*
 
 # EDA example photos (public CCTV frames, kept local)
 docs/eda/photos/
