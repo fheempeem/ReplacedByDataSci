@@ -131,7 +131,10 @@ with tab_map:
     k4.metric("Cameras quieter on weekends", f"{int((profile['avg_vehicles_weekend'] < profile['avg_vehicles_weekday']).sum())} / {len(profile)}")
 
     c1, c2, c3 = st.columns([1.2, 1.2, 1])
-    sel_day = c1.selectbox("Day", ["All days"] + days)
+    sel_day = c1.selectbox(
+        "Day", ["All days"] + days,
+        format_func=lambda d: d if d == "All days" else f"{d} ({pd.Timestamp(d).day_name()})",  # e.g. 2026-08-25 (Tuesday)
+    )
     hour = c2.slider("Hour of day", 6, 21, 17)
     metric = c3.radio("Colour by", ["Congestion index", "Vehicles per image"], horizontal=True)
     col = "congestion_index" if metric == "Congestion index" else "avg_vehicles"
