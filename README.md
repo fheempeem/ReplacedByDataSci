@@ -44,6 +44,20 @@ Each run writes a JSON report to `data/logs/`. The last stage (`validate`) must 
 Analysis used by the dashboard lives in `src/analysis.py` (K-Means, rain/PM2.5 effect with camera × hour fixed
 effects and bootstrap intervals, anomaly z-scores).
 
+## Project layout
+
+| where | what |
+|---|---|
+| `run_pipeline.py` | runs the 13 stages above end to end (`--list`, `--dry-run`, `--from`, `--only`, `--skip`) |
+| `src/bronze.py`, `silver_*.py`, `gold.py`, `export_gold.py`, `validate.py` | the pipeline stages, one script per stage; `common.py` holds the shared paths and the lakehouse helper |
+| `src/scrape_cameras.py`, `scrape_environment.py`, `scrape_osm.py` | web scraping (camera coordinates, weather and PM2.5, places); raw responses go to `data/raw_scrape/` |
+| `src/app.py`, `analysis.py`, `camera_names.py` | the Streamlit dashboard, its statistics (K-Means, rain/PM2.5 effects, anomalies) and readable camera names |
+| `src/where_when.py`, `weekend_pattern.py`, `school_morning.py`, `eda*.py` | analyses behind `docs/` (where/when, weekend and rail stations, school test, exploratory analysis) |
+| `src/round2_*.py`, `validation_*.py`, `wetness_*.py`, `agreement.py`, `annotate.py`, `make_labeling_kit.py`, `image_problems*.py` | tools used for the checks by people (labelling kits, evaluation) |
+| `reference/` | camera coordinates (`bma_camera_coordinates.csv`, `manual_camera_coordinates.csv`) and the anonymised labels (`human_checks/`) |
+| `docs/` | write-ups: `eda.md`, `where_when.md`, `weekend_pattern.md`, `school_morning.md`, `yolo_validation.md`, `wetness_validation.md`, `verification_round2.md` (charts in the sub-folders) |
+| `data/` | not in git, except `data/export/*.parquet` (what the dashboard reads); the lakehouse, models, raw scrapes and images stay local |
+
 ## Exploratory data analysis
 
 `docs/eda.md` (Thai text, English charts in `docs/eda/`): how complete the data is, image problems (the 27 Aug morning outage, blank frames at
