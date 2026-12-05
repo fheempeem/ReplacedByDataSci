@@ -53,6 +53,13 @@ effects and bootstrap intervals, anomaly z-scores).
 Image counts, so the numbers do not look inconsistent: 61,319 images arrive; 505 are rejected as blank; 135 more are glitches / test cards / unreadable
 (set aside); YOLO ran on **60,679**; 554 of those are frozen frames (a camera repeating the same picture), which gold leaves out, giving **60,125 usable images**.
 
+## Do places around a camera change its traffic?
+
+Tested one hypothesis fixed in advance (`docs/school_morning.md`, `uv run python src/school_morning.py`): cameras with a school within 500 m
+have a stronger weekday morning peak. **No difference was found** (morning share +0.02, 95% interval -0.07 to +0.10, 99 cameras, controlled
+for distance to the city centre and traffic level). The test is small (4 weekdays, 81 sites), so it rules out only large effects. The camera
+without a verified position (1362) is left out of this analysis.
+
 ## Things to know before trusting a number
 
 * **Congestion index** = vehicles ÷ the camera's own 95th percentile, computed separately for daytime and
@@ -63,7 +70,7 @@ Image counts, so the numbers do not look inconsistent: 61,319 images arrive; 505
   (contact sheets; hazy images with Laplacian variance 60-100 are kept) are in `src/silver_problems.py`; excluding them changes no
   conclusion. Labelling pages have a **Bad image** button; such images are not counted.
 * **Detector threshold**: vehicles are counted at YOLO conf 0.15 (was 0.25 until 27 Nov 2026). Five people judged 508 boxes:
-  precision 0.95, recall 0.77 at 0.15 versus 0.97 / 0.62 at 0.25 (`python src/round2_eval.py --inbox data/labeling-friends`). Mean vehicles per image rose from 7.1 to 9.0.
+  precision 0.95, recall 0.77 at 0.15 versus 0.97 / 0.62 at 0.25 (`python src/round2_eval.py --inbox reference/human_checks/returns`, see `reference/human_checks/README.md`). Mean vehicles per image rose from 7.1 to 9.0.
   Counts are still below the real number (about 1 vehicle in 5 has no box; people counting images without boxes found YOLO at 0.25 caught
   62% by day and 48% at dusk/night): patterns are trustworthy, absolute counts are too low. See `docs/yolo_validation.md`; the old results are kept in `data/backup/`.
 * **Coordinates**: 99 of 100 cameras have a map position (84 BMA, 4 Nominatim, 11 picked by hand: `reference/manual_camera_coordinates.csv`). Camera 1362 (Samsen junction) is left without one on purpose (`UNVERIFIED` in `src/scrape_cameras.py`): its traffic is used, but it is not on the map and not in place-based analyses. Where the BMA page later listed a camera that was picked by hand, BMA wins; the four such cameras (1060, 178, 179, 196) agreed with our hand-picked point to within 12-27 m. BMA's public list is unstable
@@ -72,7 +79,7 @@ Image counts, so the numbers do not look inconsistent: 61,319 images arrive; 505
 * **Rain**: Open-Meteo rain is only a moderate match for what the cameras show (daytime AUC 0.69), so the project also uses an
   image-based wetness score (CLIP, AUC 0.95, daytime only; five people labelled 207 images, 13 wet in the daytime consensus). Both gave
   no detectable effect on daytime traffic. See `docs/wetness_validation.md`.
-* **Verification by people (round 2)** is done: five teammates returned all three tasks (rain, boxes, counts), kept in `data/labeling-friends/`
+* **Verification by people (round 2)** is done: five teammates returned all three tasks (rain, boxes, counts), kept, with names replaced by rater1-5, in `reference/human_checks/`
   (kit design in `docs/verification_round2.md`, evaluation `src/round2_eval.py`). Raters do not always agree (rain kappa 0.32-0.85), see the docs.
 * **PM2.5** is a model (CAMS, ~40 km grid, about four distinct values over Bangkok), not station data; Air4Thai has
   nothing for these dates. Treat PM2.5 results as associations.
