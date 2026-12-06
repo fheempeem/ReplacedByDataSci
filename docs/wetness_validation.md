@@ -63,7 +63,6 @@ Same fixed-effects design as before (camera x hour-of-day x weekday/weekend), 95
 change that. The intervals bound the effect within roughly +-2% per SD. Caveats: one week, heavy rain is rare, and YOLO may also
 miss more vehicles in rain, which could hide a real drop in traffic.
 
-## What changed in the project
 * New pipeline stages `embed` and `wetness`; `gold.camera_hourly` has `wet_score` and `wet_share`; the dashboard's rain section
   now shows this check and the three measures side by side; `validate` has two extra checks.
 * The earlier statement "no detectable effect of rain (+0.3%)" rested only on the Open-Meteo measure, which turned out to be a
